@@ -17,7 +17,8 @@ RUN go mod download
 COPY . .
 COPY --from=assets /src/public/assets/ ./public/assets/
 RUN templ generate \
-    && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/manga-hub ./cmd/app
+    && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/manga-hub ./cmd/app \
+    && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/importer ./cmd/import
 
 FROM alpine:3.22
 
@@ -26,11 +27,13 @@ RUN apk add --no-cache ca-certificates \
     && adduser -S -G app app
 WORKDIR /app
 COPY --from=build /out/manga-hub ./manga-hub
+COPY --from=build /out/importer ./importer
 COPY --from=build /go/bin/goose /usr/local/bin/goose
 COPY app/db/migrations/postgres ./app/db/migrations/postgres
 COPY docker/entrypoint.sh ./entrypoint.sh
 RUN chmod 755 ./entrypoint.sh \
-    && chown -R app:app /app
+    && mkdir -p /covers \
+    && chown -R app:app /app /covers
 USER app
 EXPOSE 3000
 ENTRYPOINT ["/app/entrypoint.sh"]

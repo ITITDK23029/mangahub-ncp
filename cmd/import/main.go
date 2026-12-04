@@ -56,7 +56,11 @@ func get(url string) ([]byte, error) {
 }
 
 func main() {
-	os.MkdirAll("public/covers", 0o755)
+	coversDir := os.Getenv("COVERS_DIR")
+	if coversDir == "" {
+		coversDir = "public/covers"
+	}
+	os.MkdirAll(coversDir, 0o755)
 	for offset := 0; offset < 100; offset += 50 {
 		url := fmt.Sprintf("https://api.mangadex.org/manga?limit=50&offset=%d&includes[]=cover_art&includes[]=author&order[followedCount]=desc&contentRating[]=safe&availableTranslatedLanguage[]=en", offset)
 		body, err := get(url)
@@ -83,9 +87,9 @@ func main() {
 					img, err := get(fmt.Sprintf("https://uploads.mangadex.org/covers/%s/%s.256.jpg", d.ID, rel.Attributes.FileName))
 					time.Sleep(300 * time.Millisecond)
 					if err == nil {
-						path := "public/covers/" + d.ID + ".jpg"
+						path := coversDir + "/" + d.ID + ".jpg"
 						if os.WriteFile(path, img, 0o644) == nil {
-							m.CoverURL = "/" + path
+							m.CoverURL = "/public/covers/" + d.ID + ".jpg"
 						}
 					}
 				}
