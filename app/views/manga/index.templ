@@ -1,0 +1,38 @@
+package manga
+
+import (
+	"manga-hub/app/db"
+	"manga-hub/app/views/layouts"
+)
+
+templ Index(list []db.Manga) {
+	@layouts.App() {
+		<style>
+			.manga-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.25rem; }
+			.manga-card { border: 1px solid rgba(128,128,128,.3); border-radius: .5rem; overflow: hidden; }
+			.manga-cover { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: rgba(128,128,128,.15); display: block; }
+			.manga-desc { font-size: .8rem; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+			.manga-desc.open { display: block; -webkit-line-clamp: unset; }
+			.manga-title { font-size: 1rem; font-weight: 600; line-height: 1.25; }
+		</style>
+		<div class="max-w-6xl mx-auto px-4 py-10">
+			<h1 class="text-3xl font-bold mb-8">Manga</h1>
+			<div class="manga-grid">
+				for _, m := range list {
+					<div class="manga-card">
+						if m.CoverURL != "" {
+							<img src={ m.CoverURL } alt={ m.Title } class="manga-cover" loading="lazy"/>
+						} else {
+							<div class="manga-cover"></div>
+						}
+						<div style="padding:.75rem;">
+							<h2 class="manga-title">{ m.Title }</h2>
+							<p class="text-sm text-muted-foreground" style="margin-bottom:.4rem;">{ m.Author }</p>
+							<p class="manga-desc" title="Click to expand" onclick="this.classList.toggle('open')">{ m.Description }</p>
+						</div>
+					</div>
+				}
+			</div>
+		</div>
+	}
+}
