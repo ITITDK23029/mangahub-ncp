@@ -15,6 +15,7 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       MIGRATION_DIR: /app/app/db/migrations/postgres
       COVERS_DIR: /covers
+      REDIS_ADDR: redis:6379
     volumes:
       - covers:/covers
     depends_on:

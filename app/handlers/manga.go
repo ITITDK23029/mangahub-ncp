@@ -4,7 +4,9 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"time"
 
+	"manga-hub/app/cache"
 	"manga-hub/app/db"
 	"manga-hub/app/views/manga"
 	"manga-hub/plugins/auth"
@@ -18,6 +20,9 @@ import (
 func HandleMangaIndex(kit *kit.Kit) error {
 	q := kit.Request.URL.Query().Get("q")
 	var list []db.Manga
+	if q == "" && cache.Get("manga:list", &list) {
+		return kit.Render(manga.Index(list))
+	}
 	tx := db.Get().Order("title")
 	if q != "" {
 		like := "%" + q + "%"
@@ -25,6 +30,9 @@ func HandleMangaIndex(kit *kit.Kit) error {
 	}
 	if err := tx.Find(&list).Error; err != nil {
 		return err
+	}
+	if q == "" {
+		cache.Set("manga:list", list, 5*time.Minute)
 	}
 	return kit.Render(manga.Index(list))
 }

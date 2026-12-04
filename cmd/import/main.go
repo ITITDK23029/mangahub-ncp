@@ -9,6 +9,7 @@ import (
 	"os"
 	"time"
 
+	"manga-hub/app/cache"
 	"manga-hub/app/db"
 
 	"gorm.io/gorm/clause"
@@ -99,4 +100,5 @@ func main() {
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
+	cache.Delete("manga:list")
 }
