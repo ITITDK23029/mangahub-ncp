@@ -8,8 +8,14 @@ import (
 )
 
 func HandleMangaIndex(kit *kit.Kit) error {
+	q := kit.Request.URL.Query().Get("q")
 	var list []db.Manga
-	if err := db.Get().Order("title").Find(&list).Error; err != nil {
+	tx := db.Get().Order("title")
+	if q != "" {
+		like := "%" + q + "%"
+		tx = tx.Where("title LIKE ? OR author LIKE ?", like, like)
+	}
+	if err := tx.Find(&list).Error; err != nil {
 		return err
 	}
 	return kit.Render(manga.Index(list))
