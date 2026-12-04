@@ -3,6 +3,8 @@ package db
 import (
 	"database/sql"
 	"log"
+	"net"
+	"net/url"
 	"os"
 
 	"github.com/anthdm/superkit/db"
@@ -10,6 +12,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
+	"gorm.io/driver/postgres"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
@@ -60,6 +63,25 @@ func init() {
 		dbInstance, err = gorm.Open(sqlite.New(sqlite.Config{
 			Conn: dbinst,
 		}))
+	case "postgres":
+		port := os.Getenv("DB_PORT")
+		if port == "" {
+			port = "5432"
+		}
+		sslmode := os.Getenv("DB_SSLMODE")
+		if sslmode == "" {
+			sslmode = "disable"
+		}
+		dsn := url.URL{
+			Scheme: "postgres",
+			User:   url.UserPassword(config.User, config.Password),
+			Host:   net.JoinHostPort(config.Host, port),
+			Path:   "/" + config.Name,
+		}
+		query := dsn.Query()
+		query.Set("sslmode", sslmode)
+		dsn.RawQuery = query.Encode()
+		dbInstance, err = gorm.Open(postgres.Open(dsn.String()), &gorm.Config{})
 	default:
 		log.Fatal("invalid driver:", config.Driver)
 	}

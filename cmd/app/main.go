@@ -60,7 +60,7 @@ func disableCache(next http.Handler) http.Handler {
 }
 
 func init() {
-	if err := godotenv.Load(); err != nil {
+	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
 		log.Fatal(err)
 	}
 }

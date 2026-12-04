@@ -18,3 +18,7 @@ This was a read-only source review of the local manga-hub web application. No li
 
 - Add CSRF tokens or Origin/Referer validation to profile update and logout operations.
 - Add abuse controls for signup and verification resend, and avoid allowing resend requests based only on an arbitrary user ID.
+
+## Local demo configuration
+
+The local, untracked `.env` keeps `SUPERKIT_AUTH_SKIP_VERIFY=true` so demo accounts can sign in while verification email delivery is not configured. Docker Compose reads this setting and defaults it to `false` when unset. Keep verification bypass disabled in production.

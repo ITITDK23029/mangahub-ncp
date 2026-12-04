@@ -1,0 +1,7 @@
+.git
+.env
+app_db
+bin
+node_modules
+tmp
+SECURITY-REVIEW.md
