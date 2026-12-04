@@ -1,6 +1,7 @@
 package manga
 
 import (
+	"fmt"
 	"manga-hub/app/db"
 	"manga-hub/app/views/layouts"
 )
@@ -26,7 +27,7 @@ templ Index(list []db.Manga) {
 							<div class="manga-cover"></div>
 						}
 						<div style="padding:.75rem;">
-							<h2 class="manga-title">{ m.Title }</h2>
+							<h2 class="manga-title"><a href={ templ.SafeURL(fmt.Sprintf("/manga/%d", m.ID)) }>{ m.Title }</a></h2>
 							<p class="text-sm text-muted-foreground" style="margin-bottom:.4rem;">{ m.Author }</p>
 							<p class="manga-desc" title="Click to expand" onclick="this.classList.toggle('open')">{ m.Description }</p>
 						</div>

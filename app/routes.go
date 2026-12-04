@@ -44,6 +44,7 @@ func InitializeRoutes(router *chi.Mux) {
 		// Routes
 		app.Get("/", kit.Handler(handlers.HandleLandingIndex))
 		app.Get("/manga", kit.Handler(handlers.HandleMangaIndex))
+		app.Get("/manga/{id}", kit.Handler(handlers.HandleMangaShow))
 	})
 
 	// Authenticated routes

@@ -1,0 +1,22 @@
+package manga
+
+import (
+	"manga-hub/app/db"
+	"manga-hub/app/views/layouts"
+)
+
+templ Show(m db.Manga) {
+	@layouts.App() {
+		<div style="max-width:56rem; margin:2rem auto; padding:0 1rem; display:flex; gap:2rem; flex-wrap:wrap;">
+			if m.CoverURL != "" {
+				<img src={ m.CoverURL } alt={ m.Title } style="width:16rem; aspect-ratio:2/3; object-fit:cover; border-radius:.5rem;"/>
+			}
+			<div style="flex:1; min-width:16rem;">
+				<h1 class="text-3xl font-bold">{ m.Title }</h1>
+				<p class="text-muted-foreground" style="margin:.5rem 0 1rem;">{ m.Author }</p>
+				<p style="white-space:pre-line;">{ m.Description }</p>
+				<p style="margin-top:1.5rem;"><a href="/manga" class="underline">Back to list</a></p>
+			</div>
+		</div>
+	}
+}
