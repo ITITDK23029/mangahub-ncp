@@ -1,0 +1,44 @@
+services:
+  app:
+    image: manga-hub-app:latest
+    environment:
+      SUPERKIT_AUTH_SKIP_VERIFY: "false"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    restart: always
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  nginx:
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 128M }
+    restart: always
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  db:
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 512M }
+    restart: always
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  redis:
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 128M }
+    restart: always
+
+volumes:
+  redis_data:

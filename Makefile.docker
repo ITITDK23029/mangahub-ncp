@@ -1,0 +1,20 @@
+COMPOSE=docker compose -f docker-compose.yml -f docker-compose.prod.yml
+
+.PHONY: help build up down logs clean deploy test
+
+help:
+	@echo "targets: build up down logs clean deploy test"
+build:
+	$(COMPOSE) build
+up:
+	$(COMPOSE) up -d
+down:
+	$(COMPOSE) down
+logs:
+	$(COMPOSE) logs -f
+clean:
+	$(COMPOSE) down -v --remove-orphans
+deploy:
+	bash ./deploy.sh
+test:
+	curl -fsS http://localhost:8080/manga > /dev/null && echo "API OK"

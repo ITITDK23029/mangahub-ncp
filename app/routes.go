@@ -5,6 +5,7 @@ import (
 	"manga-hub/app/handlers"
 	"manga-hub/app/views/errors"
 	"manga-hub/plugins/auth"
+	"net/http"
 
 	"github.com/anthdm/superkit/kit"
 	"github.com/anthdm/superkit/kit/middleware"
@@ -65,6 +66,7 @@ func InitializeRoutes(router *chi.Mux) {
 // NotFoundHandler that will be called when the requested path could
 // not be found.
 func NotFoundHandler(kit *kit.Kit) error {
+	kit.Response.WriteHeader(http.StatusNotFound)
 	return kit.Render(errors.Error404())
 }
 
