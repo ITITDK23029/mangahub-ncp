@@ -56,7 +56,9 @@ func InitializeRoutes(router *chi.Mux) {
 		app.Use(kit.WithAuthentication(authConfig, true)) // strict set to true
 
 		// Routes
-		// app.Get("/path", kit.Handler(myHandler.HandleIndex))
+		app.Get("/my-list", kit.Handler(handlers.HandleMyList))
+		app.Post("/manga/{id}/save", kit.Handler(handlers.HandleMangaSave))
+		app.Post("/manga/{id}/remove", kit.Handler(handlers.HandleMangaRemove))
 	})
 }
 

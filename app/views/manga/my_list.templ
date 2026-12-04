@@ -1,0 +1,29 @@
+package manga
+
+import (
+	"fmt"
+	"manga-hub/app/db"
+	"manga-hub/app/views/layouts"
+)
+
+templ MyList(list []db.Manga) {
+	@layouts.App() {
+		<div style="max-width:56rem; margin:2rem auto; padding:0 1rem;">
+			<h1 class="text-3xl font-bold" style="margin-bottom:1.5rem;">My reading list</h1>
+			if len(list) == 0 {
+				<p>Nothing saved yet. <a href="/manga" class="underline">Browse manga</a></p>
+			}
+			for _, m := range list {
+				<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+					if m.CoverURL != "" {
+						<img src={ m.CoverURL } alt={ m.Title } style="width:3.5rem; aspect-ratio:2/3; object-fit:cover; border-radius:.25rem;"/>
+					}
+					<a href={ templ.SafeURL(fmt.Sprintf("/manga/%d", m.ID)) } style="flex:1; font-weight:600;">{ m.Title }</a>
+					<form method="post" action={ templ.SafeURL(fmt.Sprintf("/manga/%d/remove", m.ID)) }>
+						<button type="submit" class="underline text-sm">Remove</button>
+					</form>
+				</div>
+			}
+		</div>
+	}
+}

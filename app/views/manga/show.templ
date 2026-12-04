@@ -1,6 +1,7 @@
 package manga
 
 import (
+	"fmt"
 	"manga-hub/app/db"
 	"manga-hub/app/views/layouts"
 )
@@ -15,6 +16,9 @@ templ Show(m db.Manga) {
 				<h1 class="text-3xl font-bold">{ m.Title }</h1>
 				<p class="text-muted-foreground" style="margin:.5rem 0 1rem;">{ m.Author }</p>
 				<p style="white-space:pre-line;">{ m.Description }</p>
+				<form method="post" action={ templ.SafeURL(fmt.Sprintf("/manga/%d/save", m.ID)) } style="margin-top:1.5rem;">
+					<button type="submit" style="border:1px solid rgba(128,128,128,.5); border-radius:.375rem; padding:.5rem 1rem;">Add to my list</button>
+				</form>
 				<p style="margin-top:1.5rem;"><a href="/manga" class="underline">Back to list</a></p>
 			</div>
 		</div>
