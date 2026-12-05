@@ -18,11 +18,13 @@ check_docker() {
 
 backup_images() {
   if docker image inspect "$IMAGE:latest" >/dev/null 2>&1; then
-    docker tag "$IMAGE:latest" "$IMAGE:previous"
+    BACKUP_IMAGE_ID=$(docker image inspect "$IMAGE:latest" --format '{{.Id}}')
+    docker tag "$BACKUP_IMAGE_ID" "$IMAGE:previous"
     HAVE_BACKUP=1
     say "Images backed up ($IMAGE:previous)"
   else
     HAVE_BACKUP=0
+    BACKUP_IMAGE_ID=
     warn "No previous image, first deploy"
   fi
 }
@@ -34,12 +36,21 @@ build_images() {
 
 deploy_services() {
   $COMPOSE up -d
+  $COMPOSE restart nginx
   say "Services started"
+}
+
+health_probe() {
+  if command -v curl.exe >/dev/null 2>&1; then
+    curl.exe -4 -fsS "$HEALTH_URL" >/dev/null 2>&1
+  else
+    curl -4 -fsS "$HEALTH_URL" >/dev/null 2>&1
+  fi
 }
 
 health_check() {
   for i in $(seq 1 $TRIES); do
-    if curl -fsS "$HEALTH_URL" >/dev/null 2>&1; then
+    if health_probe; then
       say "Health check passed"
       return 0
     fi
@@ -52,8 +63,9 @@ health_check() {
 rollback() {
   fail "Deployment failed, rolling back"
   if [ "$HAVE_BACKUP" = "1" ]; then
-    docker tag "$IMAGE:previous" "$IMAGE:latest"
-    $COMPOSE up -d --no-build
+    docker tag "$BACKUP_IMAGE_ID" "$IMAGE:latest"
+    $COMPOSE up -d --no-build --force-recreate app
+    $COMPOSE restart nginx
     say "Rolled back to previous version"
   else
     warn "No previous version to roll back to"

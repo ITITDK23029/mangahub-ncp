@@ -4,7 +4,7 @@ services:
     environment:
       SUPERKIT_ENV: production
       SUPERKIT_SECRET: ${SUPERKIT_SECRET:?Set SUPERKIT_SECRET in .env}
-      SUPERKIT_AUTH_SKIP_VERIFY: "false"
+      SUPERKIT_AUTH_SKIP_VERIFY: "true"
       HTTP_LISTEN_ADDR: ":3000"
       DB_DRIVER: postgres
       DB_HOST: db

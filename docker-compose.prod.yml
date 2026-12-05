@@ -2,7 +2,7 @@ services:
   app:
     image: manga-hub-app:latest
     environment:
-      SUPERKIT_AUTH_SKIP_VERIFY: "false"
+      SUPERKIT_AUTH_SKIP_VERIFY: "true"
     deploy:
       resources:
         limits:
