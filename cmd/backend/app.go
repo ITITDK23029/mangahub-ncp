@@ -31,6 +31,9 @@ func (a *app) routes() *gin.Engine {
 
 	authed := api.Group("", a.requireAuth) // everything below needs a valid JWT
 	authed.GET("/me", a.me)
+	authed.GET("/library", a.listLibrary)
+	authed.POST("/library", a.addToLibrary)
+	authed.PUT("/library/:mangaId/progress", a.updateProgress)
 	return r
 }
 
