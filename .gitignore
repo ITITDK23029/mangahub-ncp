@@ -1,0 +1,8 @@
+*.db*
+.env
+/backend
+/catalog
+/tui
+.env.*
+*.pdf
+*.zip
